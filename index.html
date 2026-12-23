@@ -29,6 +29,10 @@
       background: var(--paper)
     }
 
+    .app-view:not([hidden]) {
+      display: block
+    }
+
     :root {
       --ink: #111;
       --lime: #d9fb3c;
@@ -263,7 +267,8 @@
       gap: 2px;
       font-size: 13px;
       border: 0;
-      box-shadow: none
+      box-shadow: none;
+      pointer-events: auto
     }
 
     :focus-visible {
@@ -320,8 +325,8 @@
   <header><img src="icon.svg" alt="">
     <h1>Road Tunes</h1>
   </header>
-  <p id="status" aria-live="polite">Loading songs…</p>
   <section id="home" class="app-view" aria-label="Home">
+    <p id="status" aria-live="polite">Loading songs…</p>
     <button class="hero" id="mix">Road trip mix<br><small><svg class="i" aria-hidden="true">
           <use href="#play" />
         </svg> Shuffle all</small></button>
@@ -384,13 +389,15 @@
     function button(text, label, fn) { const b = document.createElement('button'); b.textContent = text; b.setAttribute('aria-label', label); b.onclick = fn; return b }
     let recent = []; try { recent = JSON.parse(localStorage.getItem('recent')) || [] } catch { }
     function show(p) {
-      for (const x of ['home', 'player', 'library']) $(x).hidden = x !== p;
+      for (const x of ['home', 'player', 'library']) {
+        $(x).hidden = x !== p;
+      }
       document.querySelectorAll('[data-p]').forEach(b => {
         const active = b.dataset.p === p;
         b.classList.toggle('on', active);
         b.setAttribute('aria-selected', active);
       });
-      $(p).scrollTo(0, 0);
+      $(p).scrollTop = 0;
     }
     function row(s) {
       const li = document.createElement('li'); if (s.id === cur) li.className = 'now';
