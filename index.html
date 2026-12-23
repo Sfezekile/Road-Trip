@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Road Tunes</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#ececec">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:30rem;padding:16px 16px 120px;background:#ececec;color:#17171a;font:16px/1.4 system-ui,sans-serif}
+button,label{font:inherit;border:0;background:#fff;color:inherit;border-radius:99px;min-height:48px;min-width:48px;cursor:pointer}
+header{display:flex;align-items:center;gap:12px}header img{width:48px}h1{font-size:1.5rem;margin:0}
+.tabs{display:flex;background:#fff;border-radius:99px;padding:5px;margin:14px 0}.tabs button{flex:1}
+.on{background:#17171a;color:#fff}
+.card{border-radius:28px;padding:20px;color:#fff;background:radial-gradient(at 80% 30%,#b98bdb,transparent 60%),linear-gradient(135deg,#6d55a8,#4a3560)}
+#title{font-size:1.5rem;font-weight:600;margin:6px 0;overflow-wrap:anywhere}
+#seek{width:100%;accent-color:#fff;height:36px}.row{display:flex;justify-content:space-between}
+.tiles{display:flex;gap:12px;margin:12px 0}.tiles button{flex:1;height:90px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#566fb5,#9cc4f5)}
+.tiles button+button{background:linear-gradient(135deg,#c9443f,#f59a94)}
+.tiles [aria-pressed=true]{outline:4px solid #17171a}
+ul{list-style:none;margin:0;padding:8px;background:#fff;border-radius:24px}
+li{display:flex;align-items:center}li button:first-child{flex:1;text-align:left;border-radius:14px;padding:6px 10px;overflow-wrap:anywhere}
+li.now{color:#6d35b8;font-weight:700}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;background:#fff;padding:8px;border-radius:99px;box-shadow:0 8px 24px #0003}
+#play{background:#17171a;color:#fff;min-width:130px}
+label{display:grid;place-items:center;padding:0 14px}
+</style></head><body>
+<header><img src="icon.svg" alt=""><h1>Road Tunes</h1></header>
+<div class="tabs"><button data-v="all" class="on">All</button><button data-v="fav">Favourites</button><button data-v="mine">My phone</button></div>
+<section class="card"><div id="status" aria-live="polite">Loading songs…</div><div id="title">Pick a song</div>
+<input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in song"><div class="row"><span id="now">0:00</span><span id="end">0:00</span></div></section>
+<div class="tiles"><button id="shuffle" aria-pressed="false">Shuffle</button><button id="repeat" aria-pressed="false">Repeat song</button></div>
+<ul id="list"></ul>
+<nav><button id="prev" aria-label="Previous">⏮</button><button id="play">Play</button><button id="next" aria-label="Next">⏭</button><label>+ Add<input id="add" type="file" accept="audio/*" multiple hidden></label></nav>
+<audio id="a"></audio>
+<script>
+const $=id=>document.getElementById(id),a=$('a');
+let db,songs=[],view='all',cur=null,shuffle=false,objectUrl;
+let favs=[];try{favs=JSON.parse(localStorage.getItem('favs'))||[]}catch{}
+const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const store=()=>db.transaction('songs','readwrite').objectStore('songs');
+const name=f=>f.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ');
+const shown=()=>songs.filter(s=>view==='all'||(view==='fav'?favs.includes(s.id):!s.repo));
+function button(text,label,fn){const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;return b}
+function draw(){
+  $('list').replaceChildren(...shown().map(s=>{
+    const li=document.createElement('li');if(s.id===cur)li.className='now';
+    const f=favs.includes(s.id);
+    li.append(button(s.title,'Play '+s.title,()=>start(s.id)),button(f?'♥':'♡',(f?'Remove from':'Add to')+' favourites',()=>{
+      favs=f?favs.filter(x=>x!==s.id):[...favs,s.id];try{localStorage.setItem('favs',JSON.stringify(favs))}catch{}draw()}));
+    if(!s.repo)li.append(button('✕','Delete '+s.title,async e=>{
+      const b=e.target;if(b.textContent==='✕'){b.textContent='Delete?';return}
+      await req(store().delete(s.id));songs=songs.filter(x=>x!==s);draw()}));
+    return li}));
+  if(!shown().length)$('list').textContent=view==='fav'?'Tap ♡ on a song to keep it here.':'No songs yet. Tap + Add.';
+}
+function start(id){
+  const s=songs.find(x=>x.id===id);if(!s)return;
+  cur=id;URL.revokeObjectURL(objectUrl);a.src=objectUrl=URL.createObjectURL(s.blob);a.play().catch(()=>{});
+  $('title').textContent=s.title;draw();
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artwork:[{src:'icon.png',sizes:'512x512'}]});
+}
+function step(d){
+  const l=shown();if(!l.length)return;
+  let i=l.findIndex(s=>s.id===cur);
+  if(shuffle&&l.length>1){let j;do j=Math.floor(Math.random()*l.length);while(j===i);i=j}else i=i<0?0:(i+d+l.length)%l.length;
+  start(l[i].id);
+}
+const toggle=()=>!cur?step(1):a.paused?a.play():a.pause();
+$('play').onclick=toggle;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+a.onplay=()=>$('play').textContent='Pause';a.onpause=()=>$('play').textContent='Play';a.onended=()=>step(1);
+const time=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+a.ontimeupdate=()=>{if(!a.duration)return;$('now').textContent=time(a.currentTime);$('end').textContent=time(a.duration);$('seek').value=a.currentTime/a.duration*1000};
+$('seek').oninput=e=>{if(a.duration)a.currentTime=e.target.value/1000*a.duration};
+$('shuffle').onclick=e=>{shuffle=!shuffle;e.target.setAttribute('aria-pressed',shuffle)};
+$('repeat').onclick=e=>{a.loop=!a.loop;e.target.setAttribute('aria-pressed',a.loop)};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('add').onchange=async e=>{
+  try{for(const f of e.target.files){const s={id:'mine:'+f.name,title:name(f.name),blob:f};await req(store().put(s));songs=songs.filter(x=>x.id!==s.id).concat(s)}
+    $('status').textContent='Saved on this phone'}catch{$('status').textContent='Not enough space to save that song'}
+  e.target.value='';draw();
+};
+if('mediaSession' in navigator)for(const [k,f] of [['play',toggle],['pause',toggle],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)]])navigator.mediaSession.setActionHandler(k,f);
+(async()=>{
+  const open=indexedDB.open('tunes',1);open.onupgradeneeded=()=>open.result.createObjectStore('songs',{keyPath:'id'});
+  db=await req(open);songs=await req(store().getAll());draw();navigator.storage?.persist?.();
+  let files;try{const r=await fetch('music/songs.json',{cache:'no-store'});files=await r.json()}catch{$('status').textContent='Offline: playing saved songs';return}
+  for(const s of songs.filter(s=>s.repo&&!files.includes(s.file))){await req(store().delete(s.id));songs=songs.filter(x=>x!==s)}
+  let failed=0;
+  for(const [i,file] of files.entries()){
+    if(songs.some(s=>s.id==='repo:'+file))continue;
+    $('status').textContent=`Saving song ${i+1} of ${files.length}…`;
+    try{const r=await fetch('music/'+encodeURIComponent(file));if(!r.ok)throw 0;
+      const s={id:'repo:'+file,file,repo:true,title:name(file),blob:await r.blob()};await req(store().put(s));songs.push(s);draw()}catch{failed++}
+  }
+  $('status').textContent=failed?`${failed} song(s) not saved. Check the names and your space.`:'Ready without internet';draw();
+})().catch(()=>$('status').textContent='This browser cannot save songs');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
