@@ -7,7 +7,7 @@
   <title>Road Tunes</title>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
-  <meta name="theme-color" content="#ececec">
+  <meta name="theme-color" content="#fffdf0">
   <style>
     * {
       box-sizing: border-box
@@ -17,29 +17,59 @@
       display: none !important
     }
 
+    :root {
+      --ink: #111;
+      --lime: #d9fb3c;
+      --paper: #fffdf0
+    }
+
     html {
-      background: linear-gradient(160deg, #6a63d8, #3b46b0 50%, #8b6ae0) fixed
+      background: var(--paper) radial-gradient(#1112 1px, transparent 1px) 0 0/18px 18px
     }
 
     body {
       margin: 0 auto;
       max-width: 30rem;
       padding: 18px 18px 130px;
-      color: #fff;
-      font: 16px/1.4 system-ui, sans-serif
+      color: var(--ink);
+      font: 16px/1.4 "Outfit", system-ui, sans-serif
+    }
+
+    .i {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round
     }
 
     button,
     label,
     input[type=search] {
       font: inherit;
-      color: #fff;
-      border: 1px solid #fff3;
-      background: #ffffff1f;
-      backdrop-filter: blur(14px);
-      border-radius: 18px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 14px;
       min-height: 48px;
-      min-width: 48px
+      min-width: 48px;
+      box-shadow: 3px 3px 0 var(--ink)
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px
+    }
+
+    button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink)
     }
 
     header {
@@ -49,45 +79,69 @@
     }
 
     header img {
-      width: 48px
+      width: 48px;
+      border: 2px solid var(--ink);
+      border-radius: 12px
     }
 
     h1,
     h2 {
-      margin: 4px 0
+      margin: 6px 0
     }
 
     input[type=search] {
       width: 100%;
-      padding: 0 16px;
-      margin: 14px 0
-    }
-
-    ::placeholder {
-      color: #fffc
+      padding: 0 14px
     }
 
     .hero {
       width: 100%;
-      height: 170px;
-      text-align: left;
-      padding: 20px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px;
       font-size: 1.8rem;
-      font-weight: 700;
-      border-radius: 26px;
-      background: radial-gradient(circle at 80% 35%, transparent 38px, #ffc4f0 41px, #f7a 46px, transparent 68px), linear-gradient(135deg, #23206b, #7a3fa8)
+      background: var(--lime);
+      border-radius: 22px;
+      margin-bottom: 16px
+    }
+
+    .now-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: #bfeaff;
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 4px 4px 0 var(--ink)
+    }
+
+    .now-card button:first-child {
+      flex: 1;
+      justify-content: flex-start;
+      text-align: left;
+      overflow-wrap: anywhere;
+      border: 0;
+      box-shadow: none;
+      background: none
     }
 
     .art {
-      width: min(100%, 45vh);
+      width: min(100%, 42vh);
       aspect-ratio: 1;
       margin: 14px auto;
-      border-radius: 30px;
+      border: 3px solid var(--ink);
+      border-radius: 28px;
       display: grid;
       place-items: center;
-      font-size: 6rem;
-      background: radial-gradient(circle at 30% 20%, #ff9be0, transparent 55%), linear-gradient(150deg, #7b4dff, #1f2a8a);
-      box-shadow: 0 20px 40px #0004
+      background: linear-gradient(#bfeaff 60%, #ffc2e2 60%);
+      box-shadow: 6px 6px 0 var(--ink)
+    }
+
+    .art .i {
+      width: 45%;
+      height: 45%;
+      stroke-width: 1.4
     }
 
     #title {
@@ -99,7 +153,7 @@
     #seek {
       width: 100%;
       height: 36px;
-      accent-color: #ff8ee0
+      accent-color: var(--ink)
     }
 
     .row {
@@ -110,22 +164,22 @@
     }
 
     [aria-pressed=true],
-    .on {
-      background: linear-gradient(135deg, #9b4dff, #6a2fe0)
+    .on,
+    #play,
+    label {
+      background: var(--lime)
     }
 
     #play {
       width: 76px;
       height: 76px;
-      border-radius: 50%;
-      background: #fff;
-      color: #2b2a9e
+      border-radius: 50%
     }
 
     .tabs {
       display: flex;
       gap: 8px;
-      margin: 12px 0
+      margin: 14px 0
     }
 
     .tabs button {
@@ -136,7 +190,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 10px
+      gap: 8px;
+      margin-bottom: 14px
     }
 
     ul {
@@ -150,22 +205,28 @@
       align-items: center;
       gap: 6px;
       padding: 8px;
-      margin-bottom: 8px;
-      border-radius: 20px;
-      background: #ffffff1a;
-      border: 1px solid #fff2
+      margin-bottom: 12px;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 3px 3px 0 var(--ink)
+    }
+
+    li button {
+      border: 0;
+      box-shadow: none;
+      background: none
     }
 
     li button:first-child {
       flex: 1;
+      justify-content: flex-start;
       text-align: left;
-      border: 0;
-      background: none;
       overflow-wrap: anywhere
     }
 
     li.now {
-      background: #ffffff40
+      background: var(--lime)
     }
 
     nav {
@@ -177,108 +238,23 @@
       display: flex;
       gap: 8px;
       padding: 8px;
-      border-radius: 26px;
-      background: #3a3f9fcc;
-      backdrop-filter: blur(16px)
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 4px 4px 0 var(--ink)
     }
 
     nav button {
       flex: 1;
-      border: 0
-    }
-
-    html {
-      background: linear-gradient(160deg, #4f49b8, #2f3894 55%, #6a48bd) fixed
-    }
-
-    svg {
-      vertical-align: middle;
-      pointer-events: none
-    }
-
-    [aria-pressed=true],
-    .on {
-      background: linear-gradient(135deg, #8a3df0, #5a22c8)
-    }
-
-    .tabs button {
-      border-radius: 99px
-    }
-
-    .hero {
-      border-radius: 28px
-    }
-
-    li {
-      border-radius: 22px
-    }
-
-    li button+button {
-      border-radius: 18px;
-      min-width: 52px;
-      min-height: 52px;
-      border: 1px solid rgba(255, 255, 255, .25);
-      background: rgba(255, 255, 255, .12);
-      color: #fff;
-      font: inherit
-    }
-
-    #play {
-      width: 80px;
-      height: 80px
-    }
-
-    nav {
-      border-radius: 28px;
-      background: #343a92
-    }
-
-    nav button {
-      border-radius: 20px
-    }
-
-    .i {
-      width: 24px;
-      height: 24px;
-      flex: none;
-      vertical-align: middle;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round
-    }
-
-    button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px
-    }
-
-    .hero {
-      flex-direction: column;
-      align-items: flex-start
-    }
-
-    li button:first-child {
-      justify-content: flex-start
-    }
-
-    .art .i {
-      width: 45%;
-      height: 45%;
-      stroke-width: 1.2
-    }
-
-    nav button {
       flex-direction: column;
       gap: 2px;
-      font-size: 13px
+      font-size: 13px;
+      border: 0;
+      box-shadow: none
     }
 
-    label {
-      gap: 8px
+    :focus-visible {
+      outline: 4px solid #6a3df0
     }
   </style>
 </head>
@@ -336,6 +312,13 @@
     <button class="hero" id="mix">Road trip mix<br><small><svg class="i" aria-hidden="true">
           <use href="#play" />
         </svg> Shuffle all</small></button>
+    <h2>Currently playing</h2>
+    <div class="now-card"><svg class="i" aria-hidden="true">
+        <use href="#note" />
+      </svg><button id="nowtitle">Nothing yet</button><button id="mini" aria-label="Play or pause"><svg class="i"
+          aria-hidden="true">
+          <use href="#play" />
+        </svg></button></div>
     <h2 id="recentTitle">Recently played</h2>
     <ul id="recent"></ul>
   </section>
@@ -413,7 +396,7 @@
     function start(id) {
       const s = songs.find(x => x.id === id); if (!s) return;
       cur = id; URL.revokeObjectURL(objectUrl); a.src = objectUrl = URL.createObjectURL(s.blob); a.play().catch(() => { });
-      $('title').textContent = s.title; recent = [id, ...recent.filter(x => x !== id)].slice(0, 4); try { localStorage.setItem('recent', JSON.stringify(recent)) } catch { } draw();
+      $('title').textContent = $('nowtitle').textContent = s.title; recent = [id, ...recent.filter(x => x !== id)].slice(0, 4); try { localStorage.setItem('recent', JSON.stringify(recent)) } catch { } draw();
       if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artwork: [{ src: 'icon.png', sizes: '512x512' }] });
     }
     function step(d) {
@@ -433,6 +416,8 @@
     document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); draw() });
     document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => show(b.dataset.p));
     $('q').oninput = draw;
+    $('mini').onclick = () => toggle(); $('nowtitle').onclick = () => show('player');
+    a.addEventListener('play', () => $('mini').innerHTML = icon('pause')); a.addEventListener('pause', () => $('mini').innerHTML = icon('play'));
     $('mix').onclick = () => { if (!songs.length) return show('library'); view = 'all'; shuffle = true; $('shuffle').setAttribute('aria-pressed', true); step(1); show('player') };
     $('add').onchange = async e => {
       try {
