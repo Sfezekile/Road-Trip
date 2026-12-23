@@ -327,9 +327,10 @@
   </header>
   <section id="home" class="app-view" aria-label="Home">
     <p id="status" aria-live="polite">Loading songs…</p>
-    <button class="hero" id="mix">Road trip mix<br><small><svg class="i" aria-hidden="true">
-          <use href="#play" />
-        </svg> Shuffle all</small></button>
+    <button class="hero" id="mix" aria-label="Open Library to add songs">Add songs to get started<br><small><svg class="i"
+          aria-hidden="true">
+          <use href="#plus" />
+        </svg> Open Library</small></button>
     <h2>Currently playing</h2>
     <div class="now-card"><svg class="i" aria-hidden="true">
         <use href="#note" />
@@ -369,11 +370,11 @@
       </svg>Add songs from this phone<input id="add" type="file" accept="audio/*" multiple hidden></label>
     <ul id="list"></ul>
   </section>
-  <nav aria-label="Main navigation"><button data-p="home" class="on" aria-controls="home" aria-selected="true"><svg class="i" aria-hidden="true">
+  <nav aria-label="Main navigation"><button data-p="home" class="on" aria-controls="home" aria-current="page"><svg class="i" aria-hidden="true">
         <use href="#home" />
-      </svg>Home</button><button data-p="player" aria-controls="player" aria-selected="false"><svg class="i" aria-hidden="true">
+      </svg>Home</button><button data-p="player" aria-controls="player"><svg class="i" aria-hidden="true">
         <use href="#note" />
-      </svg>Playing</button><button data-p="library" aria-controls="library" aria-selected="false"><svg class="i" aria-hidden="true">
+      </svg>Playing</button><button data-p="library" aria-controls="library"><svg class="i" aria-hidden="true">
         <use href="#library" />
       </svg>Library</button></nav>
   <audio id="a"></audio>
@@ -395,9 +396,16 @@
       document.querySelectorAll('[data-p]').forEach(b => {
         const active = b.dataset.p === p;
         b.classList.toggle('on', active);
-        b.setAttribute('aria-selected', active);
+        if (active) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
       });
       $(p).scrollTop = 0;
+    }
+    function updateHero() {
+      $('mix').innerHTML = songs.length
+        ? 'Road trip mix<br><small><svg class="i" aria-hidden="true"><use href="#play" /></svg> Shuffle all</small>'
+        : 'Add songs to get started<br><small><svg class="i" aria-hidden="true"><use href="#plus" /></svg> Open Library</small>';
+      $('mix').setAttribute('aria-label', songs.length ? 'Shuffle all songs' : 'Open Library to add songs');
     }
     function row(s) {
       const li = document.createElement('li'); if (s.id === cur) li.className = 'now';
@@ -407,7 +415,8 @@
       fav.innerHTML = icon(f ? 'liked' : 'heart'); li.append(main, fav);
       if (!s.repo) {
         const del = button('', 'Delete ' + s.title, async e => {
-          const b = e.currentTarget; if (b.textContent !== 'Delete?') { b.textContent = 'Delete?'; return }
+          const b = e.currentTarget;
+          if (!confirm(`Delete ${s.title}?`)) return;
           await req(store().delete(s.id)); songs = songs.filter(x => x !== s); draw()
         }); del.innerHTML = icon('close'); li.append(del)
       }
@@ -416,10 +425,11 @@
     function draw() {
       const q = $('q').value.trim().toLowerCase();
       $('list').replaceChildren(...shown().filter(s => s.title.toLowerCase().includes(q)).map(row));
-      if (!$('list').children.length) $('list').textContent = q ? 'No match.' : view === 'fav' ? 'Tap the heart on a song to keep it here.' : 'No songs yet.';
+      if (!$('list').children.length) $('list').textContent = q ? 'No match.' : view === 'fav' ? 'Tap the heart on a song to keep it here.' : 'No songs yet. Add songs from this phone or add MP3 filenames to music/songs.json.';
       const last = recent.map(id => songs.find(s => s.id === id)).filter(Boolean);
       $('recentTitle').textContent = last.length ? 'Recently played' : 'Your songs';
       $('recent').replaceChildren(...(last.length ? last : songs).slice(0, 4).map(row));
+      updateHero();
     }
     function start(id) {
       const s = songs.find(x => x.id === id); if (!s) return;
@@ -440,10 +450,11 @@
     a.ontimeupdate = () => { if (!a.duration) return; $('now').textContent = time(a.currentTime); $('end').textContent = time(a.duration); $('seek').value = a.currentTime / a.duration * 1000 };
     $('seek').oninput = e => { if (a.duration) a.currentTime = e.target.value / 1000 * a.duration };
     $('shuffle').onclick = e => { shuffle = !shuffle; $('shuffle').setAttribute('aria-pressed', shuffle) };
-    $('repeat').onclick = e => { a.loop = !a.loop; e.target.setAttribute('aria-pressed', a.loop) };
+    $('repeat').onclick = e => { a.loop = !a.loop; e.currentTarget.setAttribute('aria-pressed', a.loop) };
     document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x === b)); draw() });
     document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => show(b.dataset.p));
     show('home');
+    updateHero();
     $('q').oninput = draw;
     $('mini').onclick = () => toggle(); $('nowtitle').onclick = () => show('player');
     a.addEventListener('play', () => $('mini').innerHTML = icon('pause')); a.addEventListener('pause', () => $('mini').innerHTML = icon('play'));
