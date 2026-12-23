@@ -278,47 +278,47 @@
 </head>
 
 <body><svg hidden>
-    <symbol id="home" viewBox="0 0 24 24">
+    <symbol id="i-home" viewBox="0 0 24 24">
       <path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" />
     </symbol>
-    <symbol id="note" viewBox="0 0 24 24">
+    <symbol id="i-note" viewBox="0 0 24 24">
       <path d="M9 18V5l11-2v13" />
       <circle cx="6" cy="18" r="3" />
       <circle cx="17" cy="16" r="3" />
     </symbol>
-    <symbol id="library" viewBox="0 0 24 24">
+    <symbol id="i-library" viewBox="0 0 24 24">
       <path d="M4 4v16M9 4v16M14 5l5 15" />
     </symbol>
-    <symbol id="play" viewBox="0 0 24 24">
+    <symbol id="i-play" viewBox="0 0 24 24">
       <path d="M7 4l13 8-13 8z" fill="currentColor" />
     </symbol>
-    <symbol id="pause" viewBox="0 0 24 24">
+    <symbol id="i-pause" viewBox="0 0 24 24">
       <path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" />
     </symbol>
-    <symbol id="prev" viewBox="0 0 24 24">
+    <symbol id="i-prev" viewBox="0 0 24 24">
       <path d="M19 5L8 12l11 7z" fill="currentColor" />
       <path d="M5 5v14" />
     </symbol>
-    <symbol id="next" viewBox="0 0 24 24">
+    <symbol id="i-next" viewBox="0 0 24 24">
       <path d="M5 5l11 7-11 7z" fill="currentColor" />
       <path d="M19 5v14" />
     </symbol>
-    <symbol id="shuffle" viewBox="0 0 24 24">
+    <symbol id="i-shuffle" viewBox="0 0 24 24">
       <path d="M3 7h4l10 10h4M3 17h4L17 7h4M18 4l3 3-3 3M18 14l3 3-3 3" />
     </symbol>
-    <symbol id="repeat" viewBox="0 0 24 24">
+    <symbol id="i-repeat" viewBox="0 0 24 24">
       <path d="M17 2l4 4-4 4M3 11V8a2 2 0 012-2h16M7 22l-4-4 4-4M21 13v3a2 2 0 01-2 2H3" />
     </symbol>
-    <symbol id="heart" viewBox="0 0 24 24">
+    <symbol id="i-heart" viewBox="0 0 24 24">
       <path d="M12 20S3 15 3 8.5a4.5 4.5 0 019-1 4.5 4.5 0 019 1C21 15 12 20 12 20z" />
     </symbol>
-    <symbol id="plus" viewBox="0 0 24 24">
+    <symbol id="i-plus" viewBox="0 0 24 24">
       <path d="M12 5v14M5 12h14" />
     </symbol>
-    <symbol id="close" viewBox="0 0 24 24">
+    <symbol id="i-close" viewBox="0 0 24 24">
       <path d="M6 6l12 12M18 6L6 18" />
     </symbol>
-    <symbol id="liked" viewBox="0 0 24 24">
+    <symbol id="i-liked" viewBox="0 0 24 24">
       <path fill="currentColor" d="M12 20S3 15 3 8.5a4.5 4.5 0 019-1 4.5 4.5 0 019 1C21 15 12 20 12 20z" />
     </symbol>
   </svg>
@@ -329,36 +329,36 @@
     <p id="status" aria-live="polite">Loading songs…</p>
     <button class="hero" id="mix" aria-label="Open Library to add songs">Add songs to get started<br><small><svg class="i"
           aria-hidden="true">
-          <use href="#plus" />
+          <use href="#i-plus" />
         </svg> Open Library</small></button>
     <h2>Currently playing</h2>
     <div class="now-card"><svg class="i" aria-hidden="true">
-        <use href="#note" />
+        <use href="#i-note" />
       </svg><button id="nowtitle">Nothing yet</button><button id="mini" aria-label="Play or pause"><svg class="i"
           aria-hidden="true">
-          <use href="#play" />
+          <use href="#i-play" />
         </svg></button></div>
     <h2 id="recentTitle">Recently played</h2>
     <ul id="recent"></ul>
   </section>
   <section id="player" class="app-view" aria-label="Playing" hidden>
     <div class="art" aria-hidden="true"><svg class="i" aria-hidden="true">
-        <use href="#note" />
+        <use href="#i-note" />
       </svg></div>
     <div id="title">Pick a song</div>
     <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in song">
     <div class="row"><span id="now">0:00</span><span id="end">0:00</span></div>
     <div class="row"><button id="shuffle" aria-pressed="false" aria-label="Shuffle"><svg class="i" aria-hidden="true">
-          <use href="#shuffle" />
+          <use href="#i-shuffle" />
         </svg></button><button id="prev" aria-label="Previous"><svg class="i" aria-hidden="true">
-          <use href="#prev" />
+          <use href="#i-prev" />
         </svg></button><button id="play" aria-label="Play"><svg class="i" aria-hidden="true">
-          <use href="#play" />
+          <use href="#i-play" />
         </svg></button><button id="next" aria-label="Next"><svg class="i" aria-hidden="true">
-          <use href="#next" />
+          <use href="#i-next" />
         </svg></button><button id="repeat" aria-pressed="false" aria-label="Repeat song"><svg class="i"
           aria-hidden="true">
-          <use href="#repeat" />
+          <use href="#i-repeat" />
         </svg></button></div>
   </section>
   <section id="library" class="app-view" aria-label="Library" hidden>
@@ -366,23 +366,23 @@
     <div class="tabs"><button data-v="all" class="on">Songs</button><button data-v="fav">Favourites</button><button
         data-v="mine">My phone</button></div>
     <label><svg class="i" aria-hidden="true">
-        <use href="#plus" />
+        <use href="#i-plus" />
       </svg>Add songs from this phone<input id="add" type="file" accept="audio/*" multiple hidden></label>
     <ul id="list"></ul>
   </section>
   <nav aria-label="Main navigation"><button data-p="home" class="on" aria-controls="home" aria-current="page"><svg class="i" aria-hidden="true">
-        <use href="#home" />
+        <use href="#i-home" />
       </svg>Home</button><button data-p="player" aria-controls="player"><svg class="i" aria-hidden="true">
-        <use href="#note" />
+        <use href="#i-note" />
       </svg>Playing</button><button data-p="library" aria-controls="library"><svg class="i" aria-hidden="true">
-        <use href="#library" />
+        <use href="#i-library" />
       </svg>Library</button></nav>
   <audio id="a"></audio>
   <script>
     const $ = id => document.getElementById(id), a = $('a');
     let db, songs = [], view = 'all', cur = null, shuffle = false, objectUrl;
     let favs = []; try { favs = JSON.parse(localStorage.getItem('favs')) || [] } catch { }
-    const icon = n => `<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
+    const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
     const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) });
     const store = () => db.transaction('songs', 'readwrite').objectStore('songs');
     const name = f => f.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
@@ -403,8 +403,8 @@
     }
     function updateHero() {
       $('mix').innerHTML = songs.length
-        ? 'Road trip mix<br><small><svg class="i" aria-hidden="true"><use href="#play" /></svg> Shuffle all</small>'
-        : 'Add songs to get started<br><small><svg class="i" aria-hidden="true"><use href="#plus" /></svg> Open Library</small>';
+        ? 'Road trip mix<br><small><svg class="i" aria-hidden="true"><use href="#i-play" /></svg> Shuffle all</small>'
+        : 'Add songs to get started<br><small><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg> Open Library</small>';
       $('mix').setAttribute('aria-label', songs.length ? 'Shuffle all songs' : 'Open Library to add songs');
     }
     function row(s) {
